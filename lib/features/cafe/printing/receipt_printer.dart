@@ -27,35 +27,48 @@ class ReceiptPrinter {
     required StoreSettings store,
     required CafeSettings settings,
     bool reprint = false,
-  }) async {
+  }) {
     final lines = ReceiptLayout.build(invoice: invoice, store: store, width: settings.charsPerLine, reprint: reprint);
-    if (_bluetooth.supported && settings.hasBluetoothPrinter) {
-      await _bluetooth.printBytes(settings.printerAddress, EscPos.encode(lines));
-      return;
-    }
-    await Printing.layoutPdf(
-      name: invoice.number,
-      format: _format(settings.paperWidth),
-      onLayout: (_) => buildPdf(lines, settings.paperWidth),
-    );
+    return printLines(lines, name: invoice.number, paperWidth: settings.paperWidth, printerAddress: settings.printerAddress);
   }
 
   /// Struk uji dari halaman pengaturan.
-  Future<void> printTest({required StoreSettings store, required CafeSettings settings}) {
-    final w = settings.charsPerLine;
-    final lines = [
-      ReceiptLine(store.storeName.isEmpty ? 'POS Kopi' : store.storeName, align: ReceiptAlign.center, bold: true),
+  Future<void> printTest({required StoreSettings store, required CafeSettings settings}) => printLines(
+        testLines(storeName: store.storeName.isEmpty ? 'POS Kopi' : store.storeName, paperWidth: settings.paperWidth),
+        name: 'Tes printer',
+        paperWidth: settings.paperWidth,
+        printerAddress: settings.printerAddress,
+      );
+
+  /// Mengirim [lines] ke printer Bluetooth [printerAddress] (aplikasi HP), atau lewat dialog cetak
+  /// sistem dengan kertas gulungan bila Bluetooth tidak tersedia / belum dipilih (web, printer USB).
+  Future<void> printLines(
+    List<ReceiptLine> lines, {
+    required String name,
+    required int paperWidth,
+    String printerAddress = '',
+  }) async {
+    if (_bluetooth.supported && printerAddress.isNotEmpty) {
+      await _bluetooth.printBytes(printerAddress, EscPos.encode(lines));
+      return;
+    }
+    await Printing.layoutPdf(name: name, format: _format(paperWidth), onLayout: (_) => buildPdf(lines, paperWidth));
+  }
+
+  /// Isi struk uji: nama toko, ukuran kertas, dan penggaris karakter untuk cek lebar.
+  static List<ReceiptLine> testLines({required String storeName, required int paperWidth}) {
+    final w = paperWidth >= 80 ? 48 : 32;
+    return [
+      ReceiptLine(storeName, align: ReceiptAlign.center, bold: true),
       const ReceiptLine('Tes printer berhasil', align: ReceiptAlign.center),
       ReceiptLine.divider(w),
-      ReceiptLine(ReceiptLayout.columns('Kertas', '${settings.paperWidth} mm', w)),
+      ReceiptLine(ReceiptLayout.columns('Kertas', '$paperWidth mm', w)),
       ReceiptLine(ReceiptLayout.columns('Karakter/baris', '$w', w)),
       ReceiptLine('1234567890' * (w ~/ 10) + '1234567890'.substring(0, w % 10)),
     ];
-    if (_bluetooth.supported && settings.hasBluetoothPrinter) {
-      return _bluetooth.printBytes(settings.printerAddress, EscPos.encode(lines));
-    }
-    return Printing.layoutPdf(name: 'Tes printer', format: _format(settings.paperWidth), onLayout: (_) => buildPdf(lines, settings.paperWidth));
   }
+
+  static PdfPageFormat format(int paperWidth) => _format(paperWidth);
 
   static PdfPageFormat _format(int paperWidth) => paperWidth >= 80 ? PdfPageFormat.roll80 : PdfPageFormat.roll57;
 
@@ -74,7 +87,8 @@ class ReceiptPrinter {
           children: [
             for (final l in lines)
               pw.Text(
-                l.text,
+                // Huruf yang sama dengan yang diterima printer (di luar ASCII diganti padanannya).
+                String.fromCharCodes(EscPos.text(l.text)),
                 textAlign: switch (l.align) {
                   ReceiptAlign.left => pw.TextAlign.left,
                   ReceiptAlign.center => pw.TextAlign.center,

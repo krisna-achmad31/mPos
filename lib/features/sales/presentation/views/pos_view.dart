@@ -16,6 +16,7 @@ import '../../../products/domain/entities/product.dart';
 import '../../../products/product_providers.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/services/sale_calculator.dart';
+import '../../printing/thermal_printer_settings.dart';
 import '../viewmodels/pos_view_model.dart';
 import '../widgets/line_text.dart';
 import '../widgets/pos_customer_field.dart';
@@ -355,7 +356,8 @@ class _PaymentPanelState extends ConsumerState<_PaymentPanel> {
     _amount.clear();
     _sales.clear();
     showMessage(context, 'Transaksi tersimpan');
-    context.go('/owner/invoices/$invoiceId');
+    final openReceipt = ref.read(thermalPrinterSettingsProvider).value?.openAfterCheckout ?? true;
+    context.go(openReceipt ? '/owner/invoices/$invoiceId/struk' : '/owner/invoices/$invoiceId');
   }
 
   @override

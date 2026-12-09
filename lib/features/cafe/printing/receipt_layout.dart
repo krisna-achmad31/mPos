@@ -32,12 +32,13 @@ abstract final class ReceiptLayout {
     required StoreSettings store,
     required int width,
     bool reprint = false,
+    String fallbackName = 'POS Kopi',
   }) {
     final money = NumberFormat.decimalPattern('id_ID');
     String n(int v) => money.format(v);
     final lines = <ReceiptLine>[
       // Huruf besar memakai dua kolom per karakter.
-      for (final w in wrap(store.storeName.trim().isEmpty ? 'POS Kopi' : store.storeName.trim(), width ~/ 2))
+      for (final w in wrap(store.storeName.trim().isEmpty ? fallbackName : store.storeName.trim(), width ~/ 2))
         ReceiptLine(w, align: ReceiptAlign.center, bold: true, large: true),
       for (final t in [store.address, store.phone].where((t) => t.trim().isNotEmpty))
         for (final w in wrap(t.trim(), width)) ReceiptLine(w, align: ReceiptAlign.center),
@@ -70,9 +71,15 @@ abstract final class ReceiptLayout {
     lines.add(ReceiptLine(columns('TOTAL', 'Rp ${n(t.total)}', width), bold: true));
 
     final method = invoice.paymentMethod;
-    if (method != null) {
+    // Tempo tanpa uang muka: tidak ada pembayaran untuk ditulis, cukup sisa tagihan di bawah.
+    if (method != null && !(invoice.isOpenCredit && invoice.paid == 0)) {
       lines.add(ReceiptLine(columns(method.label, n(method == PaymentMethod.cash ? invoice.paid + invoice.change : invoice.paid), width)));
       if (invoice.change > 0) lines.add(ReceiptLine(columns('Kembali', n(invoice.change), width)));
+    }
+    if (invoice.isOpenCredit) {
+      lines.add(ReceiptLine(columns('Sisa tagihan', n(invoice.remaining), width), bold: true));
+      final due = invoice.dueDate;
+      if (due != null) lines.add(ReceiptLine(columns('Jatuh tempo', DateFormat('dd/MM/yyyy').format(due), width)));
     }
     lines.add(ReceiptLine.divider(width));
     final footer = store.receiptFooter.trim().isEmpty ? 'Terima kasih' : store.receiptFooter.trim();

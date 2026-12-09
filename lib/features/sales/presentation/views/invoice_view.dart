@@ -41,6 +41,12 @@ class InvoiceView extends ConsumerWidget {
       actions: [
         if (invoice != null)
           DeleteInvoiceButton(invoice: invoice, onDeleted: () => context.go('$base/invoices')),
+        if (invoice != null && base == '/owner')
+          OutlinedButton.icon(
+            onPressed: () => context.go('/owner/invoices/${invoice.id}/struk'),
+            icon: const Icon(Icons.receipt_outlined),
+            label: const Text('Struk thermal'),
+          ),
         if (invoice != null)
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(

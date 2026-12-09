@@ -2,6 +2,15 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-08
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- Cetak **struk thermal** (58 / 80 mm, mis. Blueprint BP-ECO80D) dari nota Kasir, dengan pratinjau yang isinya sama persis dengan cetakan. Tombol "Struk thermal" di detail nota; setelah transaksi Kasir pratinjau struk langsung terbuka (bisa dimatikan).
+- Aplikasi Android: cetak langsung ke printer Bluetooth yang sudah dipasangkan (ESC/POS). Web: lewat dialog cetak browser ke printer USB.
+- Pengaturan printer (lebar kertas, printer Bluetooth) disimpan per perangkat. Struk nota tempo menampilkan sisa tagihan dan jatuh tempo.
+- Menu **Printer struk**: status sambungan (Siap / Belum siap), cetak struk uji, dan pilihan cara menyambung dari web: Bluetooth langsung dari Chrome Android (printer Bluetooth LE), aplikasi RawBT (printer Bluetooth klasik), atau dialog cetak USB.
+
 ## 2026-11-02
 
 Developer: Achmad Yukrisna (dibantu Claude)

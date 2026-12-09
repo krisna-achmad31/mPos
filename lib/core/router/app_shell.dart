@@ -49,6 +49,7 @@ const ownerNavSections = [
     NavItem('Pengguna', Icons.group_outlined, '/owner/users'),
     NavItem('Premium POS Kopi', Icons.workspace_premium_outlined, '/owner/premium'),
     NavItem('Pengaturan', Icons.settings_outlined, '/owner/settings'),
+    NavItem('Printer struk', Icons.print_outlined, '/owner/printer'),
     NavItem('Backup data', Icons.backup_outlined, '/owner/backup'),
   ]),
 ];

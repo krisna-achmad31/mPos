@@ -105,4 +105,32 @@ void main() {
     final text = ReceiptLayout.build(invoice: invoice, store: store, width: 32).map((l) => l.text).join();
     expect(text.runes.every((r) => r < 0x80), isTrue);
   });
+
+  test('nota tempo: tanpa baris bayar, ada sisa tagihan & jatuh tempo, nama cadangan', () {
+    final credit = Invoice(
+      id: 'i2',
+      number: 'INV-0002',
+      source: InvoiceSource.pos,
+      customerName: 'Toko Maju',
+      lines: lines,
+      totals: totals,
+      paid: 0,
+      change: 0,
+      paymentMethod: PaymentMethod.credit,
+      createdAt: DateTime(2026, 12, 8, 10),
+      dueDate: DateTime(2026, 12, 22),
+    );
+    final text = ReceiptLayout.build(invoice: credit, store: const StoreSettings(storeName: ''), width: 48, fallbackName: 'Mitra Groceries')
+        .map((l) => l.text)
+        .join('\n');
+    expect(text, contains('Mitra Groceries'));
+    expect(text, isNot(contains('Tempo ')));
+    expect(text, contains('Sisa tagihan'));
+    expect(text, contains('22/12/2026'));
+  });
+
+  test('struk uji 80 mm: penggaris tepat 48 karakter', () {
+    final test = ReceiptPrinter.testLines(storeName: 'Toko', paperWidth: 80);
+    expect(test.last.text.length, 48);
+  });
 }

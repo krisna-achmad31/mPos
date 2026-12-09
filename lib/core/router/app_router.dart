@@ -31,6 +31,8 @@ import '../../features/products/presentation/views/product_list_view.dart';
 import '../../features/reports/presentation/views/reports_view.dart';
 import '../../features/sales/presentation/views/invoice_view.dart';
 import '../../features/sales/presentation/views/invoices_view.dart';
+import '../../features/sales/printing/printer_settings_view.dart';
+import '../../features/sales/printing/thermal_receipt_view.dart';
 import '../../features/sales/presentation/views/order_detail_view.dart';
 import '../../features/sales/presentation/views/orders_view.dart';
 import '../../features/sales/presentation/views/pos_view.dart';
@@ -105,6 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/owner/orders/:id', (s) => OrderDetailView(orderId: s.pathParameters['id']!)),
         page('/owner/invoices', (_) => const InvoicesView()),
         page('/owner/invoices/:id', (s) => InvoiceView(invoiceId: s.pathParameters['id']!)),
+        page('/owner/invoices/:id/struk', (s) => ThermalReceiptView(invoiceId: s.pathParameters['id']!)),
         page('/owner/products', (_) => const ProductListView()),
         page('/owner/products/new', (_) => const ProductFormView()),
         page('/owner/products/new-bundle', (_) => const ProductFormView(bundle: true)),
@@ -118,6 +121,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/owner/premium', (_) => const PremiumCodesView()),
         page('/owner/settings', (_) => const SettingsView()),
         page('/owner/backup', (_) => const BackupView()),
+        page('/owner/printer', (_) => const PrinterSettingsView()),
       ]),
       shell([
         page('/spv', (_) => const StockInView()),
