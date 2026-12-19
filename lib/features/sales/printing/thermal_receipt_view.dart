@@ -8,6 +8,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../auth/auth_providers.dart';
+import '../presentation/sales_paths.dart';
 import '../../cafe/printing/receipt_layout.dart';
 import '../../cafe/printing/receipt_printer.dart';
 import '../../settings/domain/store_settings.dart';
@@ -32,8 +33,9 @@ class ThermalReceiptView extends ConsumerWidget {
     final store = ref.watch(storeSettingsProvider).value ?? const StoreSettings();
     final distributorName = ref.watch(currentDistributorProvider).value?.name ?? '';
     final storeName = store.storeName.trim().isNotEmpty ? store.storeName.trim() : distributorName;
+    final base = salesBasePath(ref.watch(currentUserProvider).role);
     return PageScaffold(
-      leading: BackButton(onPressed: () => context.go('/owner/invoices/$invoiceId')),
+      leading: BackButton(onPressed: () => context.go('$base/invoices/$invoiceId')),
       title: 'Cetak struk',
       subtitle: 'Periksa pratinjau dulu, lalu cetak ke printer thermal ${printer.paperWidth} mm.',
       breadcrumb: '/  Riwayat nota / Struk',
@@ -147,7 +149,7 @@ class _PrinterPanel extends ConsumerWidget {
           label: Text(status.readiness == PrinterReadiness.ready ? 'Cetak ke ${status.title}' : 'Cetak struk'),
         ),
         OutlinedButton.icon(
-          onPressed: () => context.go('/owner/printer'),
+          onPressed: () => context.go('${salesBasePath(ref.read(currentUserProvider).role)}/printer'),
           icon: const Icon(Icons.settings_outlined),
           label: const Text('Atur & tes printer'),
         ),

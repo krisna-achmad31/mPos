@@ -124,10 +124,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/owner/printer', (_) => const PrinterSettingsView()),
       ]),
       shell([
-        page('/spv', (_) => const StockInView()),
-        page('/spv/requests', (_) => const ChangeRequestsView()),
-        page('/spv/deliveries', (_) => const OrdersView()),
-        page('/spv/orders/:id', (s) => OrderDetailView(orderId: s.pathParameters['id']!)),
+        // SPV = kasir: input penjualan, nota hari ini, dan cetak struk.
+        page('/spv', (_) => const PosView()),
+        page('/spv/invoices', (_) => const InvoicesView()),
+        page('/spv/invoices/:id', (s) => InvoiceView(invoiceId: s.pathParameters['id']!)),
+        page('/spv/invoices/:id/struk', (s) => ThermalReceiptView(invoiceId: s.pathParameters['id']!)),
+        page('/spv/printer', (_) => const PrinterSettingsView()),
       ]),
       shell([
         page('/shop', (_) => const CatalogView()),

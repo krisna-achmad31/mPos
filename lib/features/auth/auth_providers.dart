@@ -7,6 +7,8 @@ import '../distributors/data/firestore_distributor_repository.dart';
 import '../distributors/domain/distributor.dart';
 import 'data/repositories/demo_auth_repository.dart';
 import 'data/repositories/firebase_auth_repository.dart';
+import 'data/repositories/role_password_repository.dart';
+import 'domain/services/role_password.dart';
 import 'domain/entities/app_user.dart';
 import 'domain/entities/user_role.dart';
 import 'domain/repositories/auth_repository.dart';
@@ -91,3 +93,12 @@ final customersProvider = StreamProvider<List<AppUser>>((ref) => ref
 
 final allUsersProvider = StreamProvider<List<AppUser>>((ref) =>
     ref.watch(userRepositoryProvider).watchUsers(distributorId: ref.watch(currentUserProvider).distributorId));
+
+final rolePasswordRepositoryProvider = Provider<RolePasswordRepository>(
+  (ref) => RolePasswordRepository(ref.watch(firestoreProvider)),
+);
+
+/// Status password Owner / SPV distributor yang sedang login (dipakai di Pengaturan).
+final rolePasswordsProvider = StreamProvider<RolePasswords>(
+  (ref) => ref.watch(rolePasswordRepositoryProvider).watch(ref.watch(currentUserProvider).distributorId),
+);

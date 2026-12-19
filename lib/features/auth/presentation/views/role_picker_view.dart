@@ -9,7 +9,9 @@ import '../../../distributors/domain/distributor.dart';
 import '../../auth_providers.dart';
 import '../../data/repositories/demo_auth_repository.dart';
 import '../../domain/entities/user_role.dart';
+import '../../domain/services/role_password.dart';
 import '../viewmodels/auth_view_model.dart';
+import '../widgets/password_dialog.dart';
 
 /// Layar awal mode pilot: pilih distributor, lalu pilih role. Tanpa login
 /// (padanan frame `63 · Mobile / Masuk`).
@@ -38,9 +40,40 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
     ref.read(authViewModelProvider.notifier).selectRole(d, role, customer: customer);
   }
 
+  /// Owner / SPV wajib password. Owner yang belum punya password membuatnya di sini.
+  Future<void> _selectProtected(Distributor d, UserRole role) async {
+    if (_justSwitched) return;
+    final RolePasswords saved;
+    try {
+      saved = await ref.read(rolePasswordRepositoryProvider).read(d.id);
+    } catch (_) {
+      if (mounted) showMessage(context, 'Tidak bisa memeriksa password. Cek koneksi internet.', isError: true);
+      return;
+    }
+    if (!mounted) return;
+    if (role == UserRole.spv && !saved.isSet(UserRole.spv)) {
+      showMessage(context, roleLoginError(saved, role, '')!, isError: true);
+      return;
+    }
+    final creating = role == UserRole.owner && !saved.isSet(UserRole.owner);
+    final input = await PasswordDialog.show(
+      context,
+      title: creating ? 'Buat password Owner' : 'Masuk sebagai ${role.label}',
+      message: creating
+          ? 'Belum ada password Owner untuk ${d.name}. Buat sekarang; selanjutnya password ini diminta setiap masuk.'
+          : d.name,
+      confirm: creating,
+      submitLabel: creating ? 'Simpan & masuk' : 'Masuk',
+    );
+    if (input == null || !mounted) return;
+    await ref
+        .read(authViewModelProvider.notifier)
+        .selectProtectedRole(d, role, input.password, newPassword: creating);
+  }
+
   static const _descriptions = {
     UserRole.owner: 'Semua fitur: kasir, pesanan, produk, harga khusus, approval, laporan',
-    UserRole.spv: 'Input stok masuk; perubahan perlu ACC Owner',
+    UserRole.spv: 'Kasir: input penjualan dan cetak nota',
     UserRole.customer: 'Belanja dari katalog distributor ini, pantau pesanan dan invoice',
   };
 
@@ -165,7 +198,8 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
                       title: role.label,
                       subtitle: _descriptions[role]!,
                       enabled: !busy,
-                      onTap: () => _selectRole(distributor, role),
+                      badge: const Icon(Icons.lock_outline, size: 18),
+                      onTap: () => _selectProtected(distributor, role),
                     ),
                   SectionCard(
                     title: 'Customer',

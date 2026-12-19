@@ -53,13 +53,17 @@ users/{uid}                              # name, role, distributorId, active
 - `firestore.rules` membatasi akses ke data distributor milik akun sendiri.
 - Mode pilot (`AppConfig.demoMode = true`): pilih distributor (atau buat baru) lalu pilih role tanpa login;
   tersedia 2 akun Customer uji per distributor. Data pilot lama dipindahkan ke distributor `pilot`.
+  Owner dan SPV wajib password (`distributors/{id}/settings/access`, salt + hash SHA-256). Owner membuat
+  passwordnya saat pertama masuk dan mengatur password SPV di **Pengaturan → Password masuk**. Lupa password Owner:
+  hapus dokumen itu di Firebase Console, lalu Owner membuat password baru. Ini hanya kunci di aplikasi; selama
+  rules pilot terbuka, database tetap bisa diakses langsung.
 
 ## Fitur per role
 
 | Role | Halaman |
 | --- | --- |
 | Owner | Dashboard, Kasir (POS), Pesanan online, Riwayat nota + pelunasan DP, Produk (+ stok minimum, grosir, hitung stok, stock opname), Stok masuk, Approval koreksi SPV, Harga khusus & promo, Pengeluaran, Laporan laba rugi, Pengguna, Pengaturan toko & nota |
-| SPV | Stok masuk, ajukan perubahan (perlu ACC Owner), status pengajuan |
+| SPV | Kasir (transaksi hari ini saja), nota hari ini + cetak ulang struk, printer struk |
 | Customer | Katalog (harga normal, promo publik), keranjang (qty dibatasi stok), pesanan saya, nota saya |
 
 Diskon tersembunyi: Customer tidak pernah membaca koleksi `discounts` kecuali promo publik.

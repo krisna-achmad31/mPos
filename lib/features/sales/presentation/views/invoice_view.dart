@@ -11,6 +11,8 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/auth_providers.dart';
+import '../../../auth/domain/entities/user_role.dart';
+import '../sales_paths.dart';
 import '../../../settings/settings_providers.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/invoice.dart';
@@ -31,7 +33,7 @@ class InvoiceView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final base = ref.watch(currentUserProvider).isOwner ? '/owner' : '/shop';
+    final base = salesBasePath(ref.watch(currentUserProvider).role);
     final invoiceAsync = ref.watch(invoiceProvider(invoiceId));
     final invoice = invoiceAsync.value;
     return PageScaffold(
@@ -41,9 +43,9 @@ class InvoiceView extends ConsumerWidget {
       actions: [
         if (invoice != null)
           DeleteInvoiceButton(invoice: invoice, onDeleted: () => context.go('$base/invoices')),
-        if (invoice != null && base == '/owner')
+        if (invoice != null && base != '/shop')
           OutlinedButton.icon(
-            onPressed: () => context.go('/owner/invoices/${invoice.id}/struk'),
+            onPressed: () => context.go('$base/invoices/${invoice.id}/struk'),
             icon: const Icon(Icons.receipt_outlined),
             label: const Text('Struk thermal'),
           ),
@@ -152,7 +154,7 @@ class _InvoiceBody extends ConsumerWidget {
           else if (invoice.dueDate != null && !invoice.voided)
             Text('Tempo s/d ${formatDate(invoice.dueDate!)} · sudah lunas', style: text.bodySmall),
           if (invoice.orderId case final orderId?)
-            _ShippingStatus(orderId: orderId, base: user.isOwner ? '/owner' : '/shop'),
+            _ShippingStatus(orderId: orderId, base: user.role == UserRole.spv ? null : salesBasePath(user.role)),
           const Divider(height: AppSpacing.xl),
           if (isPhone)
             for (final line in invoice.lines) _InvoiceLineRow(line: line)
@@ -462,7 +464,9 @@ class _ShippingStatus extends ConsumerWidget {
   const _ShippingStatus({required this.orderId, required this.base});
 
   final String orderId;
-  final String base;
+
+  /// null = tanpa tombol ke halaman pesanan (SPV tidak punya menu pesanan).
+  final String? base;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -490,10 +494,11 @@ class _ShippingStatus extends ConsumerWidget {
               style: theme.textTheme.bodySmall,
             ),
           ),
-          TextButton(
-            onPressed: () => context.go('$base/orders/$orderId'),
-            child: const Text('Lihat pengiriman'),
-          ),
+          if (base != null)
+            TextButton(
+              onPressed: () => context.go('$base/orders/$orderId'),
+              child: const Text('Lihat pengiriman'),
+            ),
         ],
       ),
     );

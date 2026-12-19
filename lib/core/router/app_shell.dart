@@ -55,10 +55,10 @@ const ownerNavSections = [
 ];
 
 const spvNavSections = [
-  NavSection('Operasional', [
-    NavItem('Stok masuk', Icons.move_to_inbox_outlined, '/spv'),
-    NavItem('Pengiriman', Icons.local_shipping_outlined, '/spv/deliveries'),
-    NavItem('Pengajuan saya', Icons.fact_check_outlined, '/spv/requests'),
+  NavSection('Kasir', [
+    NavItem('Kasir', Icons.point_of_sale, '/spv'),
+    NavItem('Nota hari ini', Icons.receipt_long_outlined, '/spv/invoices'),
+    NavItem('Printer struk', Icons.print_outlined, '/spv/printer'),
   ]),
 ];
 
@@ -136,9 +136,8 @@ List<NavItem> primaryTabsFor(UserRole role) => switch (role) {
     NavItem('Akun', Icons.person_outline, '/akun'),
   ],
   UserRole.spv => const [
-    NavItem('Stok masuk', Icons.move_to_inbox_outlined, '/spv'),
-    NavItem('Pengiriman', Icons.local_shipping_outlined, '/spv/deliveries'),
-    NavItem('Pengajuan', Icons.fact_check_outlined, '/spv/requests'),
+    NavItem('Kasir', Icons.point_of_sale, '/spv'),
+    NavItem('Nota', Icons.receipt_long_outlined, '/spv/invoices'),
     NavItem('Akun', Icons.person_outline, '/akun'),
   ],
   UserRole.customer => const [

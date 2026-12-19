@@ -8,6 +8,10 @@ import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/appearance_picker.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/feedback.dart';
+import '../../auth/auth_providers.dart';
+import '../../auth/domain/entities/user_role.dart';
+import '../../auth/presentation/viewmodels/auth_view_model.dart';
+import '../../auth/presentation/widgets/password_dialog.dart';
 import '../../products/domain/services/price_suggestion.dart';
 import '../domain/store_settings.dart';
 import '../settings_providers.dart';
@@ -200,6 +204,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             ],
           ),
         ),
+        const _PasswordSection(),
         SectionCard(
           title: 'Tampilan aplikasi',
           subtitle: 'Terang, gelap, atau ikut pengaturan perangkat. Pilihan tersimpan di perangkat ini.',
@@ -210,6 +215,69 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
         ),
         FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Icons.save), label: const Text('Simpan')),
       ],
+    );
+  }
+}
+
+/// Password masuk Owner dan SPV (diminta di layar pilih role).
+class _PasswordSection extends ConsumerWidget {
+  const _PasswordSection();
+
+  Future<void> _change(BuildContext context, WidgetRef ref, UserRole role, bool isSet) async {
+    final owner = role == UserRole.owner;
+    final input = await PasswordDialog.show(
+      context,
+      title: '${isSet ? 'Ganti' : 'Buat'} password ${role.label}',
+      message: owner
+          ? 'Dipakai setiap masuk sebagai Owner.'
+          : 'Berikan password ini ke SPV. SPV hanya bisa membuka Kasir dan nota hari ini.',
+      askCurrent: owner && isSet,
+      confirm: true,
+      submitLabel: 'Simpan',
+    );
+    if (input == null || !context.mounted) return;
+    final vm = ref.read(rolePasswordViewModelProvider.notifier);
+    final ok = owner
+        ? await vm.changeOwnerPassword(current: input.current, password: input.password, confirm: input.password)
+        : await vm.setSpvPassword(password: input.password, confirm: input.password);
+    if (!context.mounted) return;
+    showMessage(
+      context,
+      ok ? 'Password ${role.label} tersimpan' : '${ref.read(rolePasswordViewModelProvider).error}',
+      isError: !ok,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final passwords = ref.watch(rolePasswordsProvider).value;
+    final busy = ref.watch(rolePasswordViewModelProvider).isLoading;
+    return SectionCard(
+      title: 'Password masuk',
+      subtitle: 'Owner dan SPV wajib memasukkan password saat masuk. Password disimpan terenkripsi (hash).',
+      child: Column(
+        children: [
+          for (final role in [UserRole.owner, UserRole.spv])
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.lock_outline),
+              title: Text(role.label),
+              subtitle: Text(
+                passwords == null
+                    ? 'Memuat…'
+                    : passwords.isSet(role)
+                    ? 'Password sudah dibuat'
+                    : role == UserRole.spv
+                    ? 'Belum ada password — SPV belum bisa masuk'
+                    : 'Belum ada password',
+              ),
+              trailing: OutlinedButton(
+                onPressed: busy || passwords == null ? null : () => _change(context, ref, role, passwords.isSet(role)),
+                child: Text(passwords?.isSet(role) ?? false ? 'Ganti' : 'Buat'),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

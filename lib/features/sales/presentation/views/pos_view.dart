@@ -11,6 +11,7 @@ import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/product_picker.dart';
 import '../../../../core/widgets/quantity_dialog.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../auth/auth_providers.dart';
 import '../../../pricing/domain/services/pricing_service.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../../products/product_providers.dart';
@@ -18,6 +19,7 @@ import '../../domain/entities/cart_line.dart';
 import '../../domain/services/sale_calculator.dart';
 import '../../printing/thermal_printer_settings.dart';
 import '../viewmodels/pos_view_model.dart';
+import '../sales_paths.dart';
 import '../widgets/line_text.dart';
 import '../widgets/pos_customer_field.dart';
 import '../widgets/totals_table.dart';
@@ -165,22 +167,27 @@ class _CartPanelState extends ConsumerState<_CartPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.calendar_today_outlined),
-            label: Text('Tanggal transaksi: ${formatDate(state.transactionDate ?? DateTime.now())}'),
-            onPressed: state.submission.isLoading ? null : () async {
-              final today = DateUtils.dateOnly(DateTime.now());
-              final selected = await showDatePicker(
-                context: context,
-                initialDate: state.transactionDate ?? today,
-                firstDate: DateTime(2000),
-                lastDate: today,
-                helpText: 'Pilih tanggal transaksi',
-              );
-              if (selected != null && mounted) vm.setTransactionDate(selected);
-            },
-          ),
-          const SizedBox(height: AppSpacing.md),
+          // Hanya Owner yang boleh mencatat transaksi tanggal lalu; SPV selalu hari ini.
+          if (ref.watch(currentUserProvider).isOwner) ...[
+            OutlinedButton.icon(
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text('Tanggal transaksi: ${formatDate(state.transactionDate ?? DateTime.now())}'),
+              onPressed: state.submission.isLoading
+                  ? null
+                  : () async {
+                      final today = DateUtils.dateOnly(DateTime.now());
+                      final selected = await showDatePicker(
+                        context: context,
+                        initialDate: state.transactionDate ?? today,
+                        firstDate: DateTime(2000),
+                        lastDate: today,
+                        helpText: 'Pilih tanggal transaksi',
+                      );
+                      if (selected != null && mounted) vm.setTransactionDate(selected);
+                    },
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           ProductPicker(
             key: ValueKey(_pickerKey),
             label: 'Scan barcode / cari produk',
@@ -357,7 +364,8 @@ class _PaymentPanelState extends ConsumerState<_PaymentPanel> {
     _sales.clear();
     showMessage(context, 'Transaksi tersimpan');
     final openReceipt = ref.read(thermalPrinterSettingsProvider).value?.openAfterCheckout ?? true;
-    context.go(openReceipt ? '/owner/invoices/$invoiceId/struk' : '/owner/invoices/$invoiceId');
+    final base = salesBasePath(ref.read(currentUserProvider).role);
+    context.go(openReceipt ? '$base/invoices/$invoiceId/struk' : '$base/invoices/$invoiceId');
   }
 
   @override

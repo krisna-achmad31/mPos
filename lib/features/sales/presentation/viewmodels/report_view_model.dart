@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/dates.dart';
@@ -17,3 +18,8 @@ final reportMonthProvider = NotifierProvider<ReportMonthViewModel, DateTime>(Rep
 final invoicesInMonthProvider = StreamProvider.family<List<Invoice>, DateTime>((ref, month) => ref
     .watch(salesRepositoryProvider)
     .watchInvoices(from: startOfMonth(month), to: startOfNextMonth(month)));
+
+/// Nota dalam rentang tanggal pilihan (inklusif, per hari kalender).
+final invoicesInRangeProvider = StreamProvider.family<List<Invoice>, DateTimeRange>((ref, range) => ref
+    .watch(salesRepositoryProvider)
+    .watchInvoices(from: startOfDay(range.start), to: DateTime(range.end.year, range.end.month, range.end.day + 1)));

@@ -2,6 +2,14 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-19 — versi 1.2.0 (build 3)
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- **Password masuk Owner & SPV**: di layar pilih role, Owner dan SPV wajib memasukkan password. Owner membuat passwordnya saat pertama masuk; password SPV dibuat Owner di **Pengaturan → Password masuk** (bisa diganti kapan saja). Password disimpan sebagai salt + hash SHA-256 di `settings/access` distributor. Catatan: ini kunci di aplikasi; selama rules pilot terbuka, database tetap bisa diakses langsung.
+- **SPV = kasir**: menu SPV hanya Kasir, Nota hari ini (cari & cetak ulang struk), dan Printer struk. SPV selalu mencatat transaksi tanggal hari ini, tidak bisa menghapus nota atau mencatat pelunasan. Menu SPV lama (Stok masuk, Pengiriman, Pengajuan) dihapus.
+- **Riwayat nota**: filter rentang tanggal (bisa lintas bulan, menggantikan pilihan bulan selama aktif) dan pencarian nama toko / nomor nota. Jumlah di chip status ikut menyesuaikan filter.
+
 ## 2026-12-19 — versi 1.1.0 (build 2)
 
 Developer: Achmad Yukrisna (dibantu Claude)
