@@ -2,6 +2,13 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-19 — versi 1.1.0 (build 2)
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- Rilis versi **1.1.0**: berisi fitur cetak struk thermal dan menu Printer struk (lihat entri 2026-12-08).
+- `flutter analyze` kini melewati folder `build/`, `android/`, `ios/`, dan `web/` agar analisis lebih cepat dan tidak memeriksa file hasil build.
+
 ## 2026-12-08
 
 Developer: Achmad Yukrisna (dibantu Claude)
