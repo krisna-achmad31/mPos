@@ -57,7 +57,7 @@ const ownerNavSections = [
 const spvNavSections = [
   NavSection('Kasir', [
     NavItem('Kasir', Icons.point_of_sale, '/spv'),
-    NavItem('Nota hari ini', Icons.receipt_long_outlined, '/spv/invoices'),
+    NavItem('Riwayat nota', Icons.receipt_long_outlined, '/spv/invoices'),
     NavItem('Printer struk', Icons.print_outlined, '/spv/printer'),
   ]),
 ];

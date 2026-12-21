@@ -102,26 +102,26 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
     final user = ref.watch(currentUserProvider);
     final month = ref.watch(reportMonthProvider);
     final isSpv = user.role == UserRole.spv;
-    // SPV (kasir) hanya melihat nota hari ini.
-    final today = DateUtils.dateOnly(DateTime.now());
-    final range = isSpv ? DateTimeRange(start: today, end: today) : _range;
-    final invoices = isSpv || (user.isOwner && range != null)
-        ? ref.watch(invoicesInRangeProvider(range!))
-        : user.isOwner
-        ? ref.watch(invoicesInMonthProvider(month))
-        : ref.watch(myInvoicesProvider);
+    // Owner dan SPV (kasir) melihat semua nota distributor; Customer hanya notanya sendiri.
+    final staff = user.isOwner || isSpv;
+    final range = _range;
+    final invoices = !staff
+        ? ref.watch(myInvoicesProvider)
+        : range != null
+        ? ref.watch(invoicesInRangeProvider(range))
+        : ref.watch(invoicesInMonthProvider(month));
     final base = salesBasePath(user.role);
-    final canSearch = user.isOwner || isSpv;
+    final canSearch = staff;
 
     return PageScaffold(
-      title: isSpv ? 'Nota hari ini' : 'Riwayat nota',
+      title: 'Riwayat nota',
       subtitle: isSpv
-          ? 'Nota ${formatDate(today)}. Buka nota untuk cetak ulang struk.'
+          ? 'Cari nota per tanggal atau toko, buka untuk cetak ulang struk.'
           : user.isOwner
           ? 'Pantau transaksi, pembayaran, dan jatuh tempo.'
           : 'Semua nota belanjamu tersimpan di sini.',
       // Rentang tanggal menggantikan pilihan bulan selama aktif.
-      appBarActions: user.isOwner && range == null ? const [MonthSwitcher()] : const [],
+      appBarActions: staff && range == null ? const [MonthSwitcher()] : const [],
       scrollable: false,
       child: AsyncValueView(
         value: invoices,
@@ -148,14 +148,14 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
             ),
           );
 
-          final searching = (!isSpv && range != null) || _search.text.trim().isNotEmpty;
+          final searching = range != null || _search.text.trim().isNotEmpty;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _FilterBar(
                 search: canSearch ? _search : null,
                 range: range,
-                showRange: !isSpv,
+                showRange: staff,
                 onSearchChanged: () => setState(() {}),
                 onPickRange: _pickRange,
                 onClearRange: () => setState(() => _range = null),

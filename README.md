@@ -63,7 +63,7 @@ users/{uid}                              # name, role, distributorId, active
 | Role | Halaman |
 | --- | --- |
 | Owner | Dashboard, Kasir (POS), Pesanan online, Riwayat nota + pelunasan DP, Produk (+ stok minimum, grosir, hitung stok, stock opname), Stok masuk, Approval koreksi SPV, Harga khusus & promo, Pengeluaran, Laporan laba rugi, Pengguna, Pengaturan toko & nota |
-| SPV | Kasir (transaksi hari ini saja), nota hari ini + cetak ulang struk, printer struk |
+| SPV | Kasir (transaksi hari ini saja), riwayat nota + cetak ulang struk, printer struk |
 | Customer | Katalog (harga normal, promo publik), keranjang (qty dibatasi stok), pesanan saya, nota saya |
 
 Diskon tersembunyi: Customer tidak pernah membaca koleksi `discounts` kecuali promo publik.

@@ -15,6 +15,7 @@ import '../../../settings/domain/store_settings.dart';
 import '../../../settings/settings_providers.dart';
 import '../../../auth/auth_providers.dart';
 import '../../domain/entities/product.dart';
+import '../widgets/product_buyers_section.dart';
 import '../../domain/services/price_suggestion.dart';
 import '../../product_providers.dart';
 import '../viewmodels/product_view_models.dart';
@@ -427,6 +428,10 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                 ],
               ),
             ),
+            if (widget.product case final product?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              ProductBuyersSection(productId: product.id, unit: product.unit),
+            ],
           ],
         ),
       ),

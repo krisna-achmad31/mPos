@@ -39,20 +39,23 @@ class AuthViewModel extends ActionViewModel {
         await ref.read(demoAuthRepositoryProvider).selectRole(distributor, loginRole, customer: customer);
       });
 
-  /// Mode pilot: masuk sebagai Owner / SPV dengan password distributor itu.
-  /// [newPassword] = Owner pertama kali membuat password (belum ada password tersimpan).
-  Future<bool> selectProtectedRole(Distributor distributor, UserRole role, String password, {bool newPassword = false}) =>
-      run(() async {
-        final repo = ref.read(rolePasswordRepositoryProvider);
-        final saved = await repo.read(distributor.id);
-        if (newPassword && role == UserRole.owner && !saved.isSet(UserRole.owner)) {
-          if (RolePassword.validate(password) case final error?) throw AppException(error);
-          await repo.save(distributor.id, UserRole.owner, password);
-        } else if (roleLoginError(saved, role, password) case final error?) {
-          throw AppException(error);
-        }
-        await ref.read(demoAuthRepositoryProvider).selectRole(distributor, role);
-      });
+  /// Mode pilot: cek password Owner / SPV ([saved] = hasil baca sebelum dialog dibuka).
+  /// Owner tanpa password tersimpan: [password] disimpan sebagai password baru.
+  /// Mengembalikan pesan kesalahan, atau null bila boleh masuk (lanjutkan dengan [selectRole]).
+  Future<String?> unlockRole(Distributor distributor, UserRole role, RolePasswords saved, String password) async {
+    if (role == UserRole.owner && !saved.isSet(UserRole.owner)) {
+      if (RolePassword.validate(password) case final error?) return error;
+      try {
+        await ref
+            .read(rolePasswordRepositoryProvider)
+            .save(distributor.id, UserRole.owner, password);
+      } catch (_) {
+        return 'Password belum tersimpan. Cek koneksi internet lalu coba lagi.';
+      }
+      return null;
+    }
+    return roleLoginError(saved, role, password);
+  }
 
   /// Mode pilot: membuat distributor baru. Mengembalikan null bila gagal.
   Future<Distributor?> createDistributor(String name) async {

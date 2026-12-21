@@ -230,22 +230,20 @@ class _PasswordSection extends ConsumerWidget {
       title: '${isSet ? 'Ganti' : 'Buat'} password ${role.label}',
       message: owner
           ? 'Dipakai setiap masuk sebagai Owner.'
-          : 'Berikan password ini ke SPV. SPV hanya bisa membuka Kasir dan nota hari ini.',
+          : 'Berikan password ini ke SPV. SPV hanya bisa membuka Kasir dan riwayat nota (lihat & cetak ulang).',
       askCurrent: owner && isSet,
       confirm: true,
       submitLabel: 'Simpan',
+      onSubmit: (input) async {
+        final vm = ref.read(rolePasswordViewModelProvider.notifier);
+        final ok = owner
+            ? await vm.changeOwnerPassword(current: input.current, password: input.password, confirm: input.password)
+            : await vm.setSpvPassword(password: input.password, confirm: input.password);
+        return ok ? null : '${ref.read(rolePasswordViewModelProvider).error}';
+      },
     );
     if (input == null || !context.mounted) return;
-    final vm = ref.read(rolePasswordViewModelProvider.notifier);
-    final ok = owner
-        ? await vm.changeOwnerPassword(current: input.current, password: input.password, confirm: input.password)
-        : await vm.setSpvPassword(password: input.password, confirm: input.password);
-    if (!context.mounted) return;
-    showMessage(
-      context,
-      ok ? 'Password ${role.label} tersimpan' : '${ref.read(rolePasswordViewModelProvider).error}',
-      isError: !ok,
-    );
+    showMessage(context, 'Password ${role.label} tersimpan');
   }
 
   @override

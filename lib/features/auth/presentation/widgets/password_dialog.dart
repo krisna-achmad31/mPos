@@ -15,7 +15,12 @@ class PasswordDialog extends StatefulWidget {
     this.askCurrent = false,
     this.confirm = false,
     this.submitLabel = 'Masuk',
+    this.onSubmit,
   });
+
+  /// Dijalankan saat tombol ditekan, dialog tetap terbuka dengan loading.
+  /// Mengembalikan pesan kesalahan (ditampilkan di dialog) atau null bila berhasil (dialog ditutup).
+  final Future<String?> Function(PasswordInput input)? onSubmit;
 
   final String title;
   final String? message;
@@ -32,15 +37,18 @@ class PasswordDialog extends StatefulWidget {
     bool askCurrent = false,
     bool confirm = false,
     String submitLabel = 'Masuk',
+    Future<String?> Function(PasswordInput input)? onSubmit,
   }) =>
       showDialog<PasswordInput>(
         context: context,
+        barrierDismissible: onSubmit == null,
         builder: (_) => PasswordDialog(
           title: title,
           message: message,
           askCurrent: askCurrent,
           confirm: confirm,
           submitLabel: submitLabel,
+          onSubmit: onSubmit,
         ),
       );
 
@@ -53,6 +61,7 @@ class _PasswordDialogState extends State<PasswordDialog> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   var _obscure = true;
+  var _busy = false;
   String? _error;
 
   @override
@@ -63,7 +72,8 @@ class _PasswordDialogState extends State<PasswordDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     final error = widget.confirm
         ? RolePassword.validate(_password.text, confirm: _confirm.text)
         : (_password.text.isEmpty ? 'Password wajib diisi.' : null);
@@ -71,11 +81,26 @@ class _PasswordDialogState extends State<PasswordDialog> {
       setState(() => _error = error);
       return;
     }
-    Navigator.of(context).pop((current: _current.text, password: _password.text));
+    final input = (current: _current.text, password: _password.text);
+    final onSubmit = widget.onSubmit;
+    if (onSubmit != null) {
+      setState(() => _busy = true);
+      final failure = await onSubmit(input);
+      if (!mounted) return;
+      if (failure != null) {
+        setState(() {
+          _busy = false;
+          _error = failure;
+        });
+        return;
+      }
+    }
+    if (mounted) Navigator.of(context).pop(input);
   }
 
   Widget _field(TextEditingController c, String label, {bool autofocus = false, bool last = false}) => TextField(
         controller: c,
+        enabled: !_busy,
         autofocus: autofocus,
         obscureText: _obscure,
         autofillHints: const [AutofillHints.password],
@@ -120,8 +145,20 @@ class _PasswordDialogState extends State<PasswordDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Batal')),
-        FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Batal')),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    Text(widget.confirm ? 'Menyimpan…' : 'Memeriksa…'),
+                  ],
+                )
+              : Text(widget.submitLabel),
+        ),
       ],
     );
   }

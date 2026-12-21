@@ -124,7 +124,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/owner/printer', (_) => const PrinterSettingsView()),
       ]),
       shell([
-        // SPV = kasir: input penjualan, nota hari ini, dan cetak struk.
+        // SPV = kasir: input penjualan, riwayat nota (lihat & cetak ulang), dan printer struk.
         page('/spv', (_) => const PosView()),
         page('/spv/invoices', (_) => const InvoicesView()),
         page('/spv/invoices/:id', (s) => InvoiceView(invoiceId: s.pathParameters['id']!)),

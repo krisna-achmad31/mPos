@@ -24,6 +24,9 @@ class RolePickerView extends ConsumerStatefulWidget {
 
 class _RolePickerViewState extends ConsumerState<RolePickerView> {
   Distributor? _distributor;
+
+  /// Role yang sedang diperiksa passwordnya (kartu menampilkan loading).
+  UserRole? _checking;
   DateTime _stepChangedAt = DateTime(0);
   final _newName = TextEditingController();
 
@@ -43,14 +46,20 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
   /// Owner / SPV wajib password. Owner yang belum punya password membuatnya di sini.
   Future<void> _selectProtected(Distributor d, UserRole role) async {
     if (_justSwitched) return;
+    if (_checking != null) return;
+    setState(() => _checking = role);
     final RolePasswords saved;
     try {
-      saved = await ref.read(rolePasswordRepositoryProvider).read(d.id);
+      saved = await ref.read(rolePasswordRepositoryProvider).read(d.id).timeout(const Duration(seconds: 20));
     } catch (_) {
-      if (mounted) showMessage(context, 'Tidak bisa memeriksa password. Cek koneksi internet.', isError: true);
+      if (mounted) {
+        setState(() => _checking = null);
+        showMessage(context, 'Tidak bisa memeriksa password. Cek koneksi internet.', isError: true);
+      }
       return;
     }
     if (!mounted) return;
+    setState(() => _checking = null);
     if (role == UserRole.spv && !saved.isSet(UserRole.spv)) {
       showMessage(context, roleLoginError(saved, role, '')!, isError: true);
       return;
@@ -64,11 +73,10 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
           : d.name,
       confirm: creating,
       submitLabel: creating ? 'Simpan & masuk' : 'Masuk',
+      onSubmit: (input) => ref.read(authViewModelProvider.notifier).unlockRole(d, role, saved, input.password),
     );
     if (input == null || !mounted) return;
-    await ref
-        .read(authViewModelProvider.notifier)
-        .selectProtectedRole(d, role, input.password, newPassword: creating);
+    await ref.read(authViewModelProvider.notifier).selectRole(d, role);
   }
 
   static const _descriptions = {
@@ -197,8 +205,10 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
                       icon: _icons[role]!,
                       title: role.label,
                       subtitle: _descriptions[role]!,
-                      enabled: !busy,
-                      badge: const Icon(Icons.lock_outline, size: 18),
+                      enabled: !busy && _checking == null,
+                      badge: _checking == role
+                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.lock_outline, size: 18),
                       onTap: () => _selectProtected(distributor, role),
                     ),
                   SectionCard(

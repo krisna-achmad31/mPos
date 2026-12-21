@@ -17,6 +17,7 @@ import '../../domain/services/bundle_rules.dart';
 import '../../domain/services/inventory_summary.dart';
 import '../../product_providers.dart';
 import '../viewmodels/product_view_models.dart';
+import '../widgets/product_buyers_section.dart';
 import 'product_form_view.dart' show ProductImageField;
 
 /// Kategori bawaan untuk bundling (dipakai juga untuk ikon).
@@ -285,6 +286,10 @@ class _BundleFormState extends ConsumerState<BundleForm> {
                 ],
               ),
             ),
+            if (widget.bundle case final bundle?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              ProductBuyersSection(productId: bundle.id, unit: bundle.unit),
+            ],
           ],
         ),
       ),

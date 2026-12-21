@@ -2,6 +2,14 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-21 — versi 1.3.0 (build 4)
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- **Toko pembeli di detail produk**: bagian baru di detail produk dan bundling yang menampilkan toko yang membeli produk itu (jumlah unit, nilai, jumlah nota, tanggal terakhir beli), terbanyak di atas. Periode 30 hari, 3 bulan, atau 12 bulan; dihitung dari nota kasir dan pesanan online, nota batal tidak dihitung.
+- **SPV bisa melihat riwayat nota ke belakang**: menu "Nota hari ini" menjadi **Riwayat nota** dengan pindah bulan, rentang tanggal, dan cari toko / nomor nota. SPV tetap hanya melihat dan cetak ulang struk.
+- **Loading saat masuk dengan password**: dialog password tetap terbuka dengan indikator "Menyimpan…" / "Memeriksa…" sampai selesai; password salah ditampilkan di dialog; batas waktu 20 detik bila koneksi buruk. Dialog password di Pengaturan juga memakai loading yang sama.
+
 ## 2026-12-19 — versi 1.2.0 (build 3)
 
 Developer: Achmad Yukrisna (dibantu Claude)

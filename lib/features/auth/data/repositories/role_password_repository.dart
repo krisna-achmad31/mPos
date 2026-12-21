@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/firebase/collections.dart';
 import '../../domain/entities/user_role.dart';
 import '../../domain/services/role_password.dart';
@@ -26,5 +27,8 @@ class RolePasswordRepository {
   Future<void> save(String distributorId, UserRole role, String password) => _doc(distributorId).set({
         role.name: RolePassword.create(password).toMap(),
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)).timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => throw const AppException('Password belum tersimpan. Cek koneksi internet lalu coba lagi.'),
+      );
 }
