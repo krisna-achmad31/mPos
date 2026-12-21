@@ -166,6 +166,53 @@ class CafeStockReceipt {
     return CafeStockReceipt._(cafeRef, order, receivable, existing);
   }
 
+  /// Nota pesanan dihapus Owner setelah toko menerima barangnya: tarik kembali stok
+  /// yang dulu masuk ke POS kopi toko. [received] = mutasi 'receive' pesanan itu, dibaca
+  /// sebelum transaksi. Stok tidak dibuat minus (barang yang sudah terpakai toko dibiarkan).
+  /// Jalankan [reverseRead] di fase baca, lalu tulis dengan fungsi yang dikembalikannya.
+  static Future<void Function(Transaction)> reverseRead(
+    Transaction tx,
+    TenantStore distributor, {
+    required String customerId,
+    required String orderId,
+    required List<QueryDocumentSnapshot<Map<String, dynamic>>> received,
+    required String userId,
+    String reason = '',
+  }) async {
+    final cafeRef = distributor.db.collection(Collections.cafes).doc(customerId);
+    final qtyByIngredient = <String, double>{};
+    for (final m in received) {
+      final id = m.data()['ingredientId'] as String?;
+      final qty = readDouble(m.data()['qty']);
+      if (id == null || qty <= 0) continue;
+      qtyByIngredient[id] = (qtyByIngredient[id] ?? 0) + qty;
+    }
+    final current = <String, double>{};
+    for (final id in qtyByIngredient.keys) {
+      final snap = await tx.get(cafeRef.collection(Collections.ingredients).doc(id));
+      if (snap.exists) current[id] = readDouble(snap.data()?['stock']);
+    }
+    return (tx) {
+      for (final MapEntry(key: id, value: stock) in current.entries) {
+        final taken = qtyByIngredient[id]!.clamp(0, stock > 0 ? stock : 0).toDouble();
+        if (taken <= 0) continue;
+        tx.update(cafeRef.collection(Collections.ingredients).doc(id), {
+          'stock': stock - taken,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        tx.set(cafeRef.collection(Collections.stockMovements).doc(), {
+          'ingredientId': id,
+          'type': 'return',
+          'qty': -taken,
+          'note': reason.isEmpty ? 'Nota distributor dihapus' : 'Nota distributor dihapus: $reason',
+          'refId': orderId,
+          'userId': userId,
+          'at': FieldValue.serverTimestamp(),
+        });
+      }
+    };
+  }
+
   void write(Transaction tx, TenantStore distributor, {required String userId}) {
     tx.set(
       _cafeRef,

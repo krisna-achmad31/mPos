@@ -305,12 +305,27 @@ class FirestoreSalesRepository implements SalesRepository {
   }
 
   @override
-  Future<void> deleteInvoice({required String invoiceId, required AppUser by}) async {
+  Future<void> deleteInvoice({required String invoiceId, required AppUser by, String reason = ''}) async {
+    reason = reason.trim();
     if (!by.isOwner) throw const AppException('Hanya owner yang boleh menghapus transaksi.');
     final ref = _invoices.doc(invoiceId);
     final initial = await ref.get();
     if (!initial.exists) throw const AppException('Nota tidak ditemukan.');
     final payments = await _payments.where('invoiceId', isEqualTo: invoiceId).get();
+    // Barang pesanan yang sudah diterima toko masuk stok POS kopi-nya; ikut ditarik kembali.
+    final orderId = initial.data()?['orderId'] as String?;
+    final customerId = initial.data()?['customerId'] as String?;
+    final cafeReceived = orderId == null || customerId == null
+        ? const <QueryDocumentSnapshot<Map<String, dynamic>>>[]
+        : (await _db
+                .collection(Collections.cafes)
+                .doc(customerId)
+                .collection(Collections.stockMovements)
+                .where('refId', isEqualTo: orderId)
+                .get())
+            .docs
+            .where((m) => m.data()['type'] == 'receive')
+            .toList();
     await _db.runTransaction((tx) async {
       final snap = await tx.get(ref);
       final data = snap.data();
@@ -323,10 +338,23 @@ class FirestoreSalesRepository implements SalesRepository {
       final invoice = SalesModels.invoiceFromMap(invoiceId, data);
       final orderRef = invoice.orderId == null ? null : _orders.doc(invoice.orderId);
       final order = orderRef == null ? null : await tx.get(orderRef);
-      if (order != null && readBool(order.data()?['cafeStockSynced'])) {
-        throw const AppException('Pesanan sudah diterima dan masuk stok POS kopi. Transaksi ini tidak bisa dihapus.');
+      final cafeSynced = order != null && readBool(order.data()?['cafeStockSynced']);
+      if (cafeSynced && reason.isEmpty) {
+        throw const AppException('Barang pesanan ini sudah diterima toko. Isi alasan penghapusan.');
       }
+      final reverseCafe = cafeSynced
+          ? await CafeStockReceipt.reverseRead(
+              tx,
+              _store,
+              customerId: invoice.customerId ?? order.data()?['customerId'] as String? ?? '',
+              orderId: order.id,
+              received: cafeReceived,
+              userId: by.uid,
+              reason: reason,
+            )
+          : null;
       final stock = invoice.voided ? <String, ({int qty, String name})>{} : await _readStock(tx, invoice.lines);
+      reverseCafe?.call(tx);
       for (final entry in _qtyByProduct(invoice.lines).entries) {
         final current = stock[entry.key];
         if (current == null) continue;
@@ -346,7 +374,8 @@ class FirestoreSalesRepository implements SalesRepository {
         tx.update(orderRef, {
           'status': OrderStatus.cancelled.name,
           'invoiceId': FieldValue.delete(),
-          'cancelReason': 'Transaksi dihapus owner',
+          'cancelReason': reason.isEmpty ? 'Transaksi dihapus owner' : 'Transaksi dihapus owner: $reason',
+          if (cafeSynced) 'cafeStockSynced': false,
           'cancelledBy': by.uid,
           'cancelledAt': FieldValue.serverTimestamp(),
         });
@@ -365,6 +394,7 @@ class FirestoreSalesRepository implements SalesRepository {
         entity: Collections.invoices,
         entityId: invoiceId,
         before: {'invoice': data, 'payments': payments.docs.map((p) => p.data()).toList()},
+        after: {if (reason.isNotEmpty) 'reason': reason, if (cafeSynced) 'cafeStockReturned': true},
       );
     });
   }

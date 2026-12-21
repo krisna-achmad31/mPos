@@ -2,6 +2,14 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-21 — versi 1.4.1 (build 6)
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- **Hapus nota yang barangnya sudah diterima toko**: sebelumnya ditolak; kini Owner bisa menghapusnya dengan **alasan wajib**. Stok yang sudah masuk ke POS kopi toko ikut ditarik kembali (tidak dibuat minus bila sebagian sudah terpakai), stok distributor dikembalikan, dan pesanan di sisi toko menjadi "Dibatalkan" dengan alasan tersebut. Alasan juga dicatat di mutasi stok toko dan log audit.
+- Dialog hapus nota: kolom alasan (opsional untuk nota biasa), peringatan bila barang sudah diterima toko, dan isi dialog bisa digulir di layar pendek.
+- Pesan error hapus nota tidak lagi diawali "Error: Dart exception:".
+
 ## 2026-12-21 — versi 1.4.0 (build 5)
 
 Developer: Achmad Yukrisna (dibantu Claude)

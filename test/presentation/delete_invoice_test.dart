@@ -8,6 +8,7 @@ import 'package:mpos/features/auth/domain/entities/app_user.dart';
 import 'package:mpos/features/auth/domain/entities/user_role.dart';
 import 'package:mpos/features/sales/data/repositories/firestore_sales_repository.dart';
 import 'package:mpos/features/sales/domain/entities/invoice.dart';
+import 'package:mpos/features/sales/domain/entities/sales_order.dart';
 import 'package:mpos/features/sales/domain/repositories/sales_repository.dart';
 import 'package:mpos/features/sales/domain/services/sale_calculator.dart';
 import 'package:mpos/features/sales/presentation/widgets/delete_invoice_button.dart';
@@ -17,11 +18,17 @@ class _Store extends Mock implements TenantStore {}
 
 class _Sales extends Mock implements SalesRepository {
   int deletions = 0;
+  String? lastReason;
+  SalesOrder? order;
 
   @override
-  Future<void> deleteInvoice({required String invoiceId, required AppUser by}) async {
+  Future<void> deleteInvoice({required String invoiceId, required AppUser by, String reason = ''}) async {
     deletions++;
+    lastReason = reason;
   }
+
+  @override
+  Stream<SalesOrder?> watchOrder(String id) => Stream.value(order);
 }
 
 void main() {
@@ -65,5 +72,54 @@ void main() {
     await tester.tap(find.text('Hapus transaksi'));
     await tester.pumpAndSettle();
     expect(sales.deletions, 1);
+  });
+
+  testWidgets('barang sudah diterima toko: alasan wajib dan ikut dikirim', (tester) async {
+    final sales = _Sales()
+      ..order = SalesOrder(
+        id: 'o1',
+        customerId: 'c',
+        customerName: 'Toko A',
+        address: '',
+        lines: const [],
+        status: OrderStatus.done,
+        createdAt: DateTime(2026, 12, 21),
+      );
+    final online = Invoice(
+      id: 'i2', number: 'INV-2', source: InvoiceSource.online, customerName: 'Toko A', orderId: 'o1',
+      lines: const [], totals: SaleCalculator.totals(const []), paid: 0, change: 0,
+      createdAt: DateTime(2026, 12, 21),
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [currentUserProvider.overrideWithValue(owner), salesRepositoryProvider.overrideWithValue(sales)],
+      child: MaterialApp(home: Scaffold(body: DeleteInvoiceButton(invoice: online))),
+    ));
+    await tester.tap(find.byTooltip('Hapus transaksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alasan penghapusan *'), findsOneWidget);
+    await tester.tap(find.text('Hapus transaksi'));
+    await tester.pumpAndSettle();
+    expect(sales.deletions, 0);
+    expect(find.textContaining('Alasan wajib diisi'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('delete-reason')), 'Transaksi uji coba');
+    await tester.tap(find.text('Hapus transaksi'));
+    await tester.pumpAndSettle();
+    expect(sales.deletions, 1);
+    expect(sales.lastReason, 'Transaksi uji coba');
+  });
+
+  testWidgets('nota biasa: alasan opsional', (tester) async {
+    final sales = _Sales();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [currentUserProvider.overrideWithValue(owner), salesRepositoryProvider.overrideWithValue(sales)],
+      child: MaterialApp(home: Scaffold(body: DeleteInvoiceButton(invoice: invoice))),
+    ));
+    await tester.tap(find.byTooltip('Hapus transaksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alasan penghapusan (opsional)'), findsOneWidget);
+    await tester.tap(find.text('Hapus transaksi'));
+    await tester.pumpAndSettle();
+    expect(sales.deletions, 1);
+    expect(sales.lastReason, '');
   });
 }

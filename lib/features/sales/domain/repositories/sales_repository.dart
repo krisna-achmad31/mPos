@@ -47,7 +47,8 @@ abstract interface class SalesRepository {
   });
 
   // ---- Nota & pembayaran ----
-  Future<void> deleteInvoice({required String invoiceId, required AppUser by});
+  /// [reason] wajib bila barang pesanannya sudah diterima toko (stok POS kopi toko ikut ditarik).
+  Future<void> deleteInvoice({required String invoiceId, required AppUser by, String reason = ''});
 
   Stream<List<Invoice>> watchInvoices({String? customerId, DateTime? from, DateTime? to});
 
