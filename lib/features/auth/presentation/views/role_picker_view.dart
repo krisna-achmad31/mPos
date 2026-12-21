@@ -7,11 +7,11 @@ import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../distributors/domain/distributor.dart';
 import '../../auth_providers.dart';
-import '../../data/repositories/demo_auth_repository.dart';
 import '../../domain/entities/user_role.dart';
 import '../../domain/services/role_password.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../widgets/password_dialog.dart';
+import '../../../store/presentation/store_login_dialog.dart';
 
 /// Layar awal mode pilot: pilih distributor, lalu pilih role. Tanpa login
 /// (padanan frame `63 · Mobile / Masuk`).
@@ -37,11 +37,6 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
         _distributor = d;
         _stepChangedAt = DateTime.now();
       });
-
-  void _selectRole(Distributor d, UserRole role, {int customer = 1}) {
-    if (_justSwitched) return;
-    ref.read(authViewModelProvider.notifier).selectRole(d, role, customer: customer);
-  }
 
   /// Owner / SPV wajib password. Owner yang belum punya password membuatnya di sini.
   Future<void> _selectProtected(Distributor d, UserRole role) async {
@@ -77,6 +72,15 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
     );
     if (input == null || !mounted) return;
     await ref.read(authViewModelProvider.notifier).selectRole(d, role);
+  }
+
+  Future<void> _signInStore(Distributor d) async {
+    if (_justSwitched) return;
+    await StoreLoginDialog.show(
+      context,
+      distributorName: d.name,
+      onSubmit: (phone, password) => ref.read(authViewModelProvider.notifier).signInStore(d, phone, password),
+    );
   }
 
   static const _descriptions = {
@@ -211,48 +215,14 @@ class _RolePickerViewState extends ConsumerState<RolePickerView> {
                           : const Icon(Icons.lock_outline, size: 18),
                       onTap: () => _selectProtected(distributor, role),
                     ),
-                  SectionCard(
-                    title: 'Customer',
-                    subtitle: '${_descriptions[UserRole.customer]!}. '
-                        'Dua akun uji untuk membandingkan harga khusus / promo.',
-                    child: Column(
-                      children: [
-                        for (var i = 1; i <= DemoAuthRepository.demoCustomers.length; i++)
-                          ListTile(
-                            enabled: !busy,
-                            contentPadding: EdgeInsets.zero,
-                            leading: CircleAvatar(radius: 14, child: Text('$i')),
-                            title: Text(DemoAuthRepository.demoCustomers[i - 1].store),
-                            subtitle: Text(DemoAuthRepository.demoCustomers[i - 1].name),
-                            trailing: const Icon(Icons.chevron_right, size: 20),
-                            onTap: () => _selectRole(distributor, UserRole.customer, customer: i),
-                          ),
-                      ],
-                    ),
-                  ),
-                  SectionCard(
-                    title: 'POS Kopi (premium)',
-                    subtitle: 'Kasir kedai kopi milik pelanggan di atas. Stok bahan bertambah otomatis dari pesanan '
-                        'distributor yang diterima. Aktifkan dulu dengan kode promo dari Owner distributor.',
-                    child: Column(
-                      children: [
-                        for (var i = 1; i <= DemoAuthRepository.demoCustomers.length; i++)
-                          for (final role in [UserRole.cafeOwner, UserRole.cashier])
-                            ListTile(
-                              enabled: !busy,
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(role == UserRole.cafeOwner ? Icons.storefront_outlined : Icons.point_of_sale, size: 22),
-                              title: Text('${DemoAuthRepository.demoCustomers[i - 1].store} — ${role.label}'),
-                              subtitle: Text(
-                                role == UserRole.cafeOwner
-                                    ? '${DemoAuthRepository.demoCustomers[i - 1].name}: menu, resep, stok, laporan'
-                                    : '${DemoAuthRepository.demoCashier(distributor, i).name}: kasir & riwayat struk',
-                              ),
-                              trailing: const Icon(Icons.chevron_right, size: 20),
-                              onTap: () => _selectRole(distributor, role, customer: i),
-                            ),
-                      ],
-                    ),
+                  // Toko masuk dengan akun buatan Owner. Akun uji pelanggan & POS Kopi tidak ditampilkan.
+                  _PickTile(
+                    icon: _icons[UserRole.customer]!,
+                    title: 'Toko',
+                    subtitle: 'Masuk dengan nomor HP dan password dari distributor: pesan barang, promo, request, chat',
+                    enabled: !busy && _checking == null,
+                    badge: const Icon(Icons.phone_iphone, size: 18),
+                    onTap: () => _signInStore(distributor),
                   ),
                 ],
               ],

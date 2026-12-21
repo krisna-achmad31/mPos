@@ -2,6 +2,19 @@
 
 Catatan perubahan terbaru ditulis paling atas. Setiap entri mencantumkan tanggal, developer, dan daftar fitur/perbaikan. Riwayat sebelum 1 November 2026 diringkas dari commit Git; nama developer mengikuti author commit.
 
+## 2026-12-21 — versi 1.4.0 (build 5)
+
+Developer: Achmad Yukrisna (dibantu Claude)
+
+- **Versi toko (pelanggan)**: toko masuk dengan **nomor HP + password** yang dibuat Owner. Menu toko disederhanakan: Beranda (banner + katalog), Keranjang, Pesanan saya, Request barang, Nota & tagihan, Chat distributor. Di HP, bar bawah Beranda / Pesanan / Chat / Lainnya.
+- **Akun toko** (Owner → Toko pelanggan): buat akun toko (nama, pemilik, nomor HP, alamat, password awal), ubah data, ganti password, nonaktifkan. Nomor HP disamakan otomatis (`+62…`/`62…`/`8…` → `08…`); login disimpan di `customer_logins/{nomor}` sebagai salt + hash SHA-256.
+- **Banner toko**: promo, produk segera hadir, atau info, dengan gambar opsional dan produk terkait (diketuk → katalog menampilkan produk itu). Bisa diurutkan, disembunyikan, dan dihapus; tampil bergeser otomatis di beranda toko.
+- **Request barang**: toko meminta barang yang belum ada/habis (nama, jumlah, catatan) dan bisa membatalkan selama belum dibalas. Owner membalas dengan status Diproses / Tersedia / Tidak tersedia dan catatan.
+- **Chat toko ↔ distributor**: satu percakapan per toko, tanda pesan belum dibaca di daftar chat Owner.
+- **Layar masuk**: akun pelanggan demo dan POS Kopi tidak lagi ditampilkan; pilihan role kini Owner, SPV, dan Toko.
+- Data toko (login, banner, request, chat + pesan) ikut backup; `firestore.rules` ditambah aturan koleksi baru (berlaku saat login memakai Firebase Auth).
+- **Aplikasi Android**: nama menjadi **mPOS Distributor** dengan ikon baru (etalase putih di kotak biru, adaptive icon).
+
 ## 2026-12-21 — versi 1.3.0 (build 4)
 
 Developer: Achmad Yukrisna (dibantu Claude)

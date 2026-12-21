@@ -37,4 +37,17 @@ abstract final class Collections {
   /// Distributor: kode promo aktivasi premium POS kopi; pemakaiannya di subkoleksi [redemptions].
   static const premiumCodes = 'premium_codes';
   static const redemptions = 'redemptions';
+
+  /// Distributor: login toko (id dokumen = nomor HP ternormalisasi) berisi uid + hash password.
+  static const customerLogins = 'customer_logins';
+
+  /// Distributor: banner promo / produk segera hadir di beranda toko.
+  static const banners = 'banners';
+
+  /// Distributor: permintaan barang dari toko.
+  static const productRequests = 'product_requests';
+
+  /// Distributor: satu percakapan per toko (id = uid toko); pesannya di subkoleksi [messages].
+  static const chats = 'chats';
+  static const messages = 'messages';
 }

@@ -40,6 +40,10 @@ import '../../features/settings/presentation/settings_view.dart';
 import '../../features/backup/presentation/views/backup_view.dart';
 import '../../features/stock/presentation/views/change_requests_view.dart';
 import '../../features/stock/presentation/views/stock_in_view.dart';
+import '../../features/store/presentation/banners_view.dart';
+import '../../features/store/presentation/chat_views.dart';
+import '../../features/store/presentation/requests_view.dart';
+import '../../features/store/presentation/store_accounts_view.dart';
 import 'app_shell.dart';
 
 String homeFor(UserRole role) => switch (role) {
@@ -122,6 +126,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/owner/settings', (_) => const SettingsView()),
         page('/owner/backup', (_) => const BackupView()),
         page('/owner/printer', (_) => const PrinterSettingsView()),
+        page('/owner/stores', (_) => const StoreAccountsView()),
+        page('/owner/banners', (_) => const BannersView()),
+        page('/owner/requests', (_) => const RequestsView()),
+        page('/owner/chats', (_) => const ChatListView()),
+        page('/owner/chats/:id', (s) => ChatThreadView(customerId: s.pathParameters['id']!)),
       ]),
       shell([
         // SPV = kasir: input penjualan, riwayat nota (lihat & cetak ulang), dan printer struk.
@@ -140,6 +149,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         page('/shop/invoices/:id', (s) => InvoiceView(invoiceId: s.pathParameters['id']!)),
         page('/shop/spending', (_) => const MySpendingView()),
         page('/shop/cafe', (_) => const CafeAccessView()),
+        page('/shop/requests', (_) => const RequestsView()),
+        page('/shop/chat', (_) => const MyChatView()),
       ]),
       shell([
         page('/cafe', (_) => const CafeDashboardView()),

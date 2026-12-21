@@ -45,6 +45,12 @@ const ownerNavSections = [
     NavItem('Pengeluaran', Icons.payments_outlined, '/owner/expenses'),
     NavItem('Laporan', Icons.bar_chart, '/owner/reports'),
   ]),
+  NavSection('Toko pelanggan', [
+    NavItem('Akun toko', Icons.storefront_outlined, '/owner/stores'),
+    NavItem('Banner toko', Icons.campaign_outlined, '/owner/banners'),
+    NavItem('Request toko', Icons.playlist_add_outlined, '/owner/requests'),
+    NavItem('Chat toko', Icons.chat_bubble_outline, '/owner/chats'),
+  ]),
   NavSection('Lainnya', [
     NavItem('Pengguna', Icons.group_outlined, '/owner/users'),
     NavItem('Premium POS Kopi', Icons.workspace_premium_outlined, '/owner/premium'),
@@ -62,16 +68,15 @@ const spvNavSections = [
   ]),
 ];
 
+/// Toko: versi sederhana — pesan, pantau, minta barang, dan chat.
 const customerNavSections = [
-  NavSection('Belanja distributor', [
-    NavItem('Katalog', Icons.storefront_outlined, '/shop'),
+  NavSection('Toko', [
+    NavItem('Beranda', Icons.home_outlined, '/shop'),
     NavItem('Keranjang', Icons.shopping_cart_outlined, '/shop/cart'),
     NavItem('Pesanan saya', Icons.inbox_outlined, '/shop/orders'),
-    NavItem('Nota saya', Icons.receipt_long_outlined, '/shop/invoices'),
-  ]),
-  NavSection('Akun', [
-    NavItem('Belanja saya', Icons.insights_outlined, '/shop/spending'),
-    NavItem('POS Kopi', Icons.coffee_maker_outlined, '/shop/cafe'),
+    NavItem('Request barang', Icons.playlist_add_outlined, '/shop/requests'),
+    NavItem('Nota & tagihan', Icons.receipt_long_outlined, '/shop/invoices'),
+    NavItem('Chat distributor', Icons.chat_bubble_outline, '/shop/chat'),
   ]),
 ];
 
@@ -141,10 +146,10 @@ List<NavItem> primaryTabsFor(UserRole role) => switch (role) {
     NavItem('Akun', Icons.person_outline, '/akun'),
   ],
   UserRole.customer => const [
-    NavItem('Katalog', Icons.storefront_outlined, '/shop'),
+    NavItem('Beranda', Icons.home_outlined, '/shop'),
     NavItem('Pesanan', Icons.inbox_outlined, '/shop/orders'),
-    NavItem('Nota', Icons.receipt_long_outlined, '/shop/invoices'),
-    NavItem('Akun', Icons.person_outline, '/akun'),
+    NavItem('Chat', Icons.chat_bubble_outline, '/shop/chat'),
+    NavItem('Lainnya', Icons.menu, '/akun'),
   ],
   UserRole.cafeOwner => const [
     NavItem('Dashboard', Icons.dashboard_outlined, '/cafe'),

@@ -18,6 +18,9 @@ import '../../../products/domain/services/bundle_rules.dart';
 import '../../../products/presentation/viewmodels/product_view_models.dart';
 import '../../../products/presentation/views/product_list_view.dart' show categoryIcon;
 import '../../../products/product_providers.dart';
+import '../../../store/domain/store_entities.dart';
+import '../../../store/presentation/banner_carousel.dart';
+import '../../../store/store_providers.dart';
 import '../viewmodels/customer_cart_view_model.dart';
 
 /// Katalog pelanggan (padanan frame `29 · Pelanggan / Katalog`,
@@ -32,6 +35,24 @@ class CatalogView extends ConsumerStatefulWidget {
 class _CatalogViewState extends ConsumerState<CatalogView> {
   String? _category;
   String _query = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Banner dengan produk terkait: tampilkan produk itu di katalog.
+  void _openBanner(StoreBanner banner, List<Product> products) {
+    final product = products.where((p) => p.id == banner.productId).firstOrNull;
+    if (product == null) return;
+    _search.text = product.name;
+    setState(() {
+      _query = product.name;
+      _category = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +63,12 @@ class _CatalogViewState extends ConsumerState<CatalogView> {
     final now = ref.watch(clockProvider)();
     final categories = ref.watch(productCategoriesProvider);
     final isPhone = context.deviceClass == DeviceClass.phone;
+    final banners = ref.watch(activeBannersProvider);
+    final user = ref.watch(currentUserProvider);
 
     return PageScaffold(
-      title: 'Katalog',
-      subtitle: 'Belanja kebutuhan toko dari distributor Anda.',
+      title: 'Halo, ${user.displayName}',
+      subtitle: 'Pesan kebutuhan toko dari distributor Anda.',
       actions: [
         FilledButton.icon(
           onPressed: () => context.go('/shop/cart'),
@@ -54,28 +77,67 @@ class _CatalogViewState extends ConsumerState<CatalogView> {
         ),
       ],
       scrollable: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Cari produk…'),
-            onChanged: (value) => setState(() => _query = value),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _CategoryChips(categories: categories, selected: _category, onSelected: (c) => setState(() => _category = c)),
-          const SizedBox(height: AppSpacing.lg),
-          Expanded(
-            child: AsyncValueView(
-              value: ref.watch(activeProductsProvider),
-              data: (all) {
-                final products = all
-                    .where((p) => p.matches(query) && (_category == null || p.category == _category))
-                    .toList();
-                if (products.isEmpty) {
-                  return const EmptyState(icon: Icons.search_off, message: 'Produk tidak ditemukan');
-                }
-                return GridView.builder(
-                  padding: EdgeInsets.zero,
+      child: AsyncValueView(
+        value: ref.watch(activeProductsProvider),
+        data: (all) {
+          final products = all
+              .where((p) => p.matches(query) && (_category == null || p.category == _category))
+              .toList();
+          return CustomScrollView(
+            slivers: [
+              if (banners.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: BannerCarousel(banners: banners, onTap: (b) => _openBanner(b, all)),
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _search,
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: 'Cari produk…',
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Hapus pencarian',
+                                icon: const Icon(Icons.close, size: 18),
+                                onPressed: () {
+                                  _search.clear();
+                                  setState(() => _query = '');
+                                },
+                              ),
+                      ),
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _CategoryChips(
+                      categories: categories,
+                      selected: _category,
+                      onSelected: (c) => setState(() => _category = c),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
+              ),
+              if (products.isEmpty)
+                SliverToBoxAdapter(
+                  child: EmptyState(
+                    icon: Icons.search_off,
+                    message: 'Produk tidak ditemukan',
+                    action: TextButton.icon(
+                      onPressed: () => context.go('/shop/requests'),
+                      icon: const Icon(Icons.add_comment_outlined, size: 18),
+                      label: const Text('Request barang ini ke distributor'),
+                    ),
+                  ),
+                )
+              else
+                SliverGrid.builder(
                   gridDelegate: isPhone
                       ? const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
@@ -100,11 +162,11 @@ class _CatalogViewState extends ConsumerState<CatalogView> {
                       customerId: uid,
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+            ],
+          );
+        },
       ),
     );
   }

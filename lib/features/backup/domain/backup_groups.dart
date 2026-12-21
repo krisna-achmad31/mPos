@@ -25,6 +25,12 @@ enum BackupGroup {
   expenses('Pengeluaran', [Collections.expenses]),
   settings('Pengaturan & profil distributor', [Collections.settings]),
   premium('Kode premium POS Kopi', [Collections.premiumCodes]),
+  store('Toko: login, banner, request & chat', [
+    Collections.customerLogins,
+    Collections.banners,
+    Collections.productRequests,
+    Collections.chats,
+  ]),
   users('Akun pengguna & role', []),
   logs('Log audit & data demo', [Collections.auditLogs, Collections.demoDays]);
 

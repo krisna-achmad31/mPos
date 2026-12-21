@@ -96,7 +96,7 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   /// Masuk sebagai [role] di [distributor] ([customer] = akun pelanggan uji 1 atau 2).
-  /// Kedua pelanggan uji selalu disimpan agar langsung bisa dipilih Owner di harga khusus / promo.
+  /// Akun SPV selalu disimpan. Pelanggan uji hanya disimpan saat dipilih sendiri; toko asli dibuat Owner di Akun toko.
   Future<void> selectRole(Distributor distributor, UserRole role, {int customer = 1}) async {
     final user = demoUser(distributor, role, customer: customer);
     _current = user;
@@ -104,17 +104,19 @@ class DemoAuthRepository implements AuthRepository {
     try {
       final users = _db.collection(Collections.users);
       final batch = _db.batch()..set(users.doc(user.uid), AppUserModel.toMap(user), SetOptions(merge: true));
-      // SPV (kurir) dan dua pelanggan uji selalu ada agar bisa langsung dipilih Owner.
+      // Akun SPV selalu ada agar terlihat di Pengguna.
       final spv = demoUser(distributor, UserRole.spv);
       batch.set(users.doc(spv.uid), AppUserModel.toMap(spv), SetOptions(merge: true));
-      for (var i = 1; i <= demoCustomers.length; i++) {
-        final c = demoCustomer(distributor, i);
-        batch.set(users.doc(c.uid), AppUserModel.toMap(c), SetOptions(merge: true));
-      }
       await batch.commit();
     } on FirebaseException catch (e) {
       throw AppException('Masuk sebagai ${role.label}, tapi profil tidak bisa disimpan: ${e.message}');
     }
+  }
+
+  /// Masuk sebagai akun yang sudah diverifikasi (mis. toko dengan nomor HP + password).
+  void signInAs(AppUser user) {
+    _current = user;
+    _controller.add(user);
   }
 
   @override

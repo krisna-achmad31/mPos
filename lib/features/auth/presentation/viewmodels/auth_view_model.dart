@@ -7,6 +7,7 @@ import '../../domain/entities/app_user.dart';
 import '../../domain/entities/user_role.dart';
 import '../../domain/services/role_password.dart';
 import '../../../distributors/domain/distributor.dart';
+import '../../../store/store_providers.dart';
 
 class AuthViewModel extends ActionViewModel {
   Future<bool> signIn(String email, String password) =>
@@ -55,6 +56,21 @@ class AuthViewModel extends ActionViewModel {
       return null;
     }
     return roleLoginError(saved, role, password);
+  }
+
+  /// Mode pilot: toko masuk dengan nomor HP + password buatan Owner.
+  /// Mengembalikan pesan kesalahan, atau null bila berhasil masuk.
+  Future<String?> signInStore(Distributor distributor, String phone, String password) async {
+    try {
+      final user = await ref.read(storeAccountRepositoryProvider).signIn(distributor.id, phone, password);
+      ref.read(cafeModeProvider.notifier).set(false);
+      ref.read(demoAuthRepositoryProvider).signInAs(user);
+      return null;
+    } on AppException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Belum bisa masuk. Cek koneksi internet lalu coba lagi.';
+    }
   }
 
   /// Mode pilot: membuat distributor baru. Mengembalikan null bila gagal.

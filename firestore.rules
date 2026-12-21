@@ -106,6 +106,34 @@ service cloud.firestore {
         allow write: if isOwner(d);
       }
 
+      // Toko pelanggan: banner beranda, request barang, chat. Login HP + password hanya dipakai mode pilot.
+      match /banners/{id} {
+        allow read: if member(d);
+        allow write: if isOwner(d);
+      }
+
+      match /product_requests/{id} {
+        allow read: if isOwner(d) || (isCustomer(d) && resource.data.customerId == request.auth.uid);
+        allow create: if isCustomer(d) && request.resource.data.customerId == request.auth.uid
+          && request.resource.data.status == 'pending';
+        allow update: if isOwner(d);
+        allow delete: if isOwner(d)
+          || (isCustomer(d) && resource.data.customerId == request.auth.uid && resource.data.status == 'pending');
+      }
+
+      match /chats/{c} {
+        allow read, write: if isOwner(d) || (isCustomer(d) && request.auth.uid == c);
+        match /messages/{m} {
+          allow read: if isOwner(d) || (isCustomer(d) && request.auth.uid == c);
+          allow create: if (isOwner(d) && request.resource.data.fromCustomer == false)
+            || (isCustomer(d) && request.auth.uid == c && request.resource.data.fromCustomer == true);
+        }
+      }
+
+      match /customer_logins/{phone} {
+        allow read, write: if isOwner(d);
+      }
+
       match /orders/{id} {
         allow read: if isOwner(d)
           || (isCustomer(d) && resource.data.customerId == request.auth.uid)

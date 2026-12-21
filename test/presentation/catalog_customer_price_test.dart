@@ -11,6 +11,7 @@ import 'package:mpos/features/pricing/pricing_providers.dart';
 import 'package:mpos/features/products/domain/entities/product.dart';
 import 'package:mpos/features/products/presentation/viewmodels/product_view_models.dart';
 import 'package:mpos/features/products/product_providers.dart';
+import 'package:mpos/features/store/store_providers.dart';
 
 void main() {
   Future<ProviderContainer> show(WidgetTester tester, int? specialPrice) async {
@@ -29,6 +30,7 @@ void main() {
         activeProductsProvider.overrideWith((ref) => Stream.value([product])),
         productCategoriesProvider.overrideWith((ref) => const []),
         catalogPromosProvider.overrideWith((ref) => Stream.value(const [])),
+        bannersProvider.overrideWith((ref) => Stream.value(const [])),
       ],
     );
     addTearDown(container.dispose);

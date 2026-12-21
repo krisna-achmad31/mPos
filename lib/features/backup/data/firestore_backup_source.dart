@@ -20,6 +20,7 @@ class FirestoreBackupSource implements BackupData {
   /// Subkoleksi yang berada di bawah dokumen koleksi tertentu.
   static const _nested = {
     Collections.premiumCodes: [Collections.redemptions],
+    Collections.chats: [Collections.messages],
   };
 
   /// Firestore membatasi 500 operasi per batch.

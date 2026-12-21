@@ -22,7 +22,8 @@ void main() {
     test('menu terpanjang yang menang (bukan menu induk)', () {
       final items = navFor(UserRole.customer);
       expect(items[sidebarIndexFor(items, '/shop/cart')].label, 'Keranjang');
-      expect(items[sidebarIndexFor(items, '/shop')].label, 'Katalog');
+      expect(items[sidebarIndexFor(items, '/shop')].label, 'Beranda');
+      expect(items[sidebarIndexFor(items, '/shop/requests')].label, 'Request barang');
     });
 
     test('kasir hanya punya kasir & riwayat struk', () {
