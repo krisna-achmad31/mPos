@@ -4,6 +4,7 @@ Aplikasi POS distributor untuk **Android, iOS, dan Web** berdasarkan PRD "Aplika
 Flutter + Riverpod (state management) + arsitektur MVVM per fitur + Firebase (Auth & Cloud Firestore).
 
 Riwayat fitur dan perbaikan beserta tanggal dan developer tersedia di [CHANGELOG.md](CHANGELOG.md).
+Panduan run dan build di PC serta rencana flavour distributor/toko: [docs/FLAVOUR_DAN_BUILD.md](docs/FLAVOUR_DAN_BUILD.md).
 
 ## Arsitektur
 
@@ -77,15 +78,16 @@ Diskon dihitung saat Owner memproses pesanan, lalu muncul di invoice sebagai "Di
    ```bash
    npm install -g firebase-tools
    firebase login
-   dart pub global activate flutterfire_cli
-   flutterfire configure --project=mpos-da4b9 --platforms=android,ios,web
    ```
 
-   Perintah terakhir menimpa `lib/firebase_options.dart` (sekarang placeholder). Selama masih placeholder,
-   aplikasi menampilkan layar petunjuk setup.
+   Web sudah terkonfigurasi di `lib/firebase_options.dart`; Android dan iOS masih placeholder, sehingga aplikasinya
+   hanya menampilkan layar petunjuk setup. Isi Android dengan langkah di
+   [docs/FLAVOUR_DAN_BUILD.md](docs/FLAVOUR_DAN_BUILD.md#2-daftarkan-android-ke-firebase-sekali). Jangan memakai
+   `flutterfire configure`: perintah itu menghapus `isConfigured` yang dipakai `lib/main.dart`.
 
 2. Di Firebase Console: aktifkan **Authentication → Email/Password** dan buat **Cloud Firestore**.
-3. Deploy security rules:
+3. Deploy security rules. **Jangan dijalankan selama mode pilot** (`AppConfig.demoMode = true`): aplikasi belum memakai
+   Firebase Auth, sehingga aksesnya ke data akan terputus.
 
    ```bash
    firebase deploy --only firestore:rules,firestore:indexes
@@ -128,7 +130,7 @@ lokal dan tombol **Upload ke Google Drive** menyusulkannya.
 ```bash
 flutter pub get
 flutter run -d chrome      # web
-flutter run                # Android / iOS
+flutter run                # Android / iOS (isi firebase_options.dart dulu, lihat di atas)
 flutter test               # unit test logika bisnis & guard role
 flutter analyze
 ```
@@ -178,6 +180,7 @@ flutter:
 - Revisi invoice (INV-xxx-R1) oleh Owner.
 - Impor data awal dari Aplikasi Kasir Excel.
 - Batal otomatis pesanan "Menunggu" yang terlalu lama mengunci stok.
+- Flavour aplikasi distributor dan toko, lalu notifikasi chat: lihat [docs/FLAVOUR_DAN_BUILD.md](docs/FLAVOUR_DAN_BUILD.md).
 - Notifikasi (stok minimum, pesanan baru) via FCM/WhatsApp.
 - Pindahkan checkout & perubahan stok ke **Cloud Functions** untuk produksi: saat ini rules mengizinkan
   pengguna aktif mengubah field `stock` (dibutuhkan transaksi dari klien).
